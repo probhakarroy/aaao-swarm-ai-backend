@@ -118,8 +118,74 @@ def create_app() -> FastAPI:
 
     @app.get("/metrics", include_in_schema=False)
     async def metrics():
-        """Prometheus-style metrics endpoint (placeholder)."""
-        return {"service": "aaao-swarm-ai-backend", "metrics": {}}
+        """Prometheus-style metrics endpoint with real session data."""
+        from ..db.models import Session as DBSession, SessionStatus, HardwareType, engine
+        from sqlalchemy import select, func
+
+        async with engine.begin() as conn:
+            total = await conn.execute(select(func.count(DBSession.id)))
+            total_sessions = total.scalar() or 0
+
+            healthy = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.status == SessionStatus.healthy
+                )
+            )
+            healthy_sessions = healthy.scalar() or 0
+
+            draining = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.status == SessionStatus.draining
+                )
+            )
+            draining_sessions = draining.scalar() or 0
+
+            unhealthy = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.status == SessionStatus.unhealthy
+                )
+            )
+            unhealthy_sessions = unhealthy.scalar() or 0
+
+            cpu = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.hardware == HardwareType.cpu
+                )
+            )
+            cpu_sessions = cpu.scalar() or 0
+
+            gpu = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.hardware == HardwareType.gpu
+                )
+            )
+            gpu_sessions = gpu.scalar() or 0
+
+            tpu = await conn.execute(
+                select(func.count(DBSession.id)).where(
+                    DBSession.hardware == HardwareType.tpu
+                )
+            )
+            tpu_sessions = tpu.scalar() or 0
+
+            total_requests = await conn.execute(
+                select(func.coalesce(func.sum(DBSession.request_count), 0))
+            )
+            total_request_count = total_requests.scalar() or 0
+
+        return {
+            "service": "aaao-swarm-ai-backend",
+            "metrics": {
+                "total_sessions": total_sessions,
+                "healthy_sessions": healthy_sessions,
+                "draining_sessions": draining_sessions,
+                "unhealthy_sessions": unhealthy_sessions,
+                "cpu_sessions": cpu_sessions,
+                "gpu_sessions": gpu_sessions,
+                "tpu_sessions": tpu_sessions,
+                "total_requests": total_request_count,
+            },
+        }
 
     # ------------------------------------------------------------------
     # API Router inclusion (modular)
