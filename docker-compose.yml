@@ -1,0 +1,50 @@
+# AAAO Swarm AI Docker Compose
+# Backend service only (frontend deployed separately to Vercel/Netlify)
+
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./aaao-swarm-ai-backend
+      dockerfile: Dockerfile
+    container_name: aaao-swarm-ai-backend
+    restart: unless-stopped
+    environment:
+      - KAGGLE_USERNAME=${KAGGLE_USERNAME}
+      - KAGGLE_KEY=${KAGGLE_KEY}
+      - DEFAULT_HARDWARE=${DEFAULT_HARDWARE:-cpu}
+      - CPU_SESSION_COUNT=${CPU_SESSION_COUNT:-3}
+      - SESSION_EXPIRY_HOURS=${SESSION_EXPIRY_HOURS:-9}
+      - SESSION_DRAIN_MINUTES_BEFORE_EXPIRY=${SESSION_DRAIN_MINUTES_BEFORE_EXPIRY:-30}
+      - VLLM_PORT=${VLLM_PORT:-8000}
+      - VLLM_GPU_MEMORY_UTILIZATION=${VLLM_GPU_MEMORY_UTILIZATION:-0.90}
+      - GPU_TPU_IDLE_TIMEOUT_MINUTES=${GPU_TPU_IDLE_TIMEOUT_MINUTES:-30}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./aaao_swarm.db}
+    volumes:
+      - kaggle_config:/root/.kaggle  # Mount kaggle.json for auth
+      - ./aaao-swarm-ai-backend/scripts:/app/scripts
+    ports:
+      - "8000:8000"  # Backend API + vLLM endpoints
+    env_file:
+      - .env
+
+  # PostgreSQL (optional - for production deployments)
+  # postgres:
+  #   image: postgres:15
+  #   container_name: aaao-swarm-postgres
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_DB=aaao_swarm
+  #     - POSTGRES_USER=aaao_user
+  #     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+volumes:
+  kaggle_config:
+  # postgres_data:  # Uncomment if using PostgreSQL
