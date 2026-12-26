@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -77,12 +76,10 @@ async def lifespan(app: FastAPI):
 
     yield  # App runs here
 
-    # 5. Clean shutdown
+    # Clean shutdown
     logger.info("Shutting down AAAO Swarm AI backend...")
     if scheduler:
         await scheduler.stop()
-    if kaggle_client:
-        pass  # No explicit close needed for requests.Session
 
 
 # ---------------------------------------------------------------------------

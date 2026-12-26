@@ -5,11 +5,10 @@ Handles model listing, registry management, and deployment requests.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from ..db.models import Model, HardwareType, engine
-from ..core.config import get_settings
 
 router = APIRouter(tags=["models"])
 
@@ -18,7 +17,7 @@ router = APIRouter(tags=["models"])
 async def list_models():
     """List available models in the registry."""
     async with engine.begin() as conn:
-        result = conn.exec(select(Model))
+        result = await conn.execute(select(Model))
         models = result.scalars().all()
 
     output = []
@@ -54,7 +53,7 @@ async def deploy_model(
 
     # Ensure DB model entry exists
     async with engine.begin() as conn:
-        result = conn.exec(select(Model).where(Model.id == model_id))
+        result = await conn.execute(select(Model).where(Model.id == model_id))
         model = result.scalar_one_or_none()
 
     if not model:

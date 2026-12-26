@@ -8,13 +8,11 @@ to GPU/TPU sessions when CPU sessions are unhealthy.
 from __future__ import annotations
 
 import asyncio
-import time
 from typing import Any, Dict, Optional
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, status
 
-from ..core.config import get_settings
 from ..core.session_manager import SessionManager
 from ..db.models import SessionStatus, engine
 from sqlalchemy import select
@@ -144,7 +142,14 @@ async def proxy_inference(request: Request):
             # Increment request count on the session
             async with engine.begin() as conn:
                 await conn.execute(
-                    select(DBSession).where(DBSession.id == session.id)
+                    select(DBSession)
+                    .where(DBSession.id == session.id)
+                    .execution_options(synchronize_session=False)
+                )
+                await conn.execute(
+                    DBSession.__table__.update()
+                    .where(DBSession.id == session.id)
+                    .values(request_count=DBSession.request_count + 1)
                 )
             return result
         except HTTPException as exc:
@@ -153,7 +158,9 @@ async def proxy_inference(request: Request):
             if exc.status_code == status.HTTP_502_BAD_GATEWAY:
                 async with engine.begin() as conn:
                     await conn.execute(
-                        select(DBSession).where(DBSession.id == session.id)
+                        DBSession.__table__.update()
+                        .where(DBSession.id == session.id)
+                        .values(status=SessionStatus.unhealthy)
                     )
                 continue
             raise
