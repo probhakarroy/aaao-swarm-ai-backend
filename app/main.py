@@ -65,6 +65,10 @@ async def lifespan(app: FastAPI):
     from .api.sessions import set_session_manager
     set_session_manager(session_manager)
 
+    # Inject session manager into inference router
+    from .api.inference import set_session_manager as set_inference_session_manager
+    set_inference_session_manager(session_manager)
+
     # 5. Initialize and start scheduler
     scheduler = Scheduler(kaggle_client, session_manager)
     await scheduler.start()
