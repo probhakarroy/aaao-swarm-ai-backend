@@ -8,10 +8,10 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
-from ..db.models import Session as DBSession, SessionStatus, HardwareType, engine
-from ..core.kaggle_client import KaggleClient, KaggleClientError
-from ..core.config import get_settings
-from ..core.session_manager import SessionManager
+from app.db.models import Session as DBSession, SessionStatus, HardwareType, engine
+from app.core.kaggle_client import KaggleClient, KaggleClientError
+from app.core.config import get_settings
+from app.core.session_manager import SessionManager
 
 router = APIRouter(tags=["sessions"])
 

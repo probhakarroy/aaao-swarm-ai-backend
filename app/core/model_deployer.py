@@ -16,9 +16,8 @@ from typing import Dict, List, Optional
 
 from sqlalchemy import select
 
-from ..core.config import settings
-from ..db.models import Session, HardwareType, Model, SessionStatus, engine
-from ..core.kaggle_client import KaggleClient, KaggleClientError
+from app.db.models import Session, HardwareType, Model, SessionStatus, engine
+from app.core.kaggle_client import KaggleClient, KaggleClientError
 
 logger = logging.getLogger("aaao.model_deployer")
 

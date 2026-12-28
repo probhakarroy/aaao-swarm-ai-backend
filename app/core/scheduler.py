@@ -15,11 +15,11 @@ from typing import Dict, List, Optional
 
 from sqlalchemy import select
 
-from ..core.config import settings
-from ..core.session_manager import SessionManager
-from ..core.model_deployer import ModelDeployer
-from ..db.models import Session as DBSession, SessionStatus, HardwareType, engine, Model
-from ..core.kaggle_client import KaggleClient, KaggleClientError
+from app.core.config import settings
+from app.core.session_manager import SessionManager
+from app.core.model_deployer import ModelDeployer
+from app.db.models import Session as DBSession, SessionStatus, HardwareType, engine, Model
+from app.core.kaggle_client import KaggleClient, KaggleClientError
 
 logger = logging.getLogger("aaao.scheduler")
 

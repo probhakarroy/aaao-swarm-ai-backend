@@ -14,10 +14,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from ..core.config import settings
-from ..core.scheduler import Scheduler
-from ..core.kaggle_client import KaggleClient
-from ..db.models import engine, create_all  # type: ignore
+from app.core.config import settings
+from app.core.scheduler import Scheduler
+from app.core.kaggle_client import KaggleClient
+from app.db.models import engine, create_all  # type: ignore
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
     kaggle_client = await start_kaggle_client()
 
     # 2. Initialize session manager and scheduler
-    from ..core.session_manager import SessionManager
+    from app.core.session_manager import SessionManager
     session_manager = SessionManager(kaggle_client)
 
     # 3. Ensure DB tables exist
@@ -116,7 +116,7 @@ def create_app() -> FastAPI:
     @app.get("/metrics", include_in_schema=False)
     async def metrics():
         """Prometheus-style metrics endpoint with real session data."""
-        from ..db.models import Session as DBSession, SessionStatus, HardwareType, engine
+        from app.db.models import Session as DBSession, SessionStatus, HardwareType, engine
         from sqlalchemy import select, func
 
         async with engine.begin() as conn:

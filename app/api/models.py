@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
-from ..db.models import Model, HardwareType, engine
+from app.db.models import Model, HardwareType, engine
 
 router = APIRouter(tags=["models"])
 
@@ -45,8 +45,8 @@ async def deploy_model(
     hardware: str = "cpu",
 ):
     """Deploy a model to a GPU/TPU vLLM session (ad-hoc)."""
-    from ..core.kaggle_client import KaggleClient
-    from ..core.model_deployer import ModelDeployer
+    from app.core.kaggle_client import KaggleClient
+    from app.core.model_deployer import ModelDeployer
 
     kaggle = KaggleClient()
     deployer = ModelDeployer(kaggle)

@@ -16,9 +16,9 @@ from sqlalchemy import select
 
 import aiohttp
 
-from ..core.config import settings
-from ..db.models import Session as DBSession, SessionStatus, HardwareType, engine
-from ..core.kaggle_client import KaggleClient, KaggleClientError
+from app.core.config import settings
+from app.db.models import Session as DBSession, SessionStatus, HardwareType, engine
+from app.core.kaggle_client import KaggleClient, KaggleClientError
 
 logger = logging.getLogger("aaao.session_manager")
 

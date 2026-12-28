@@ -13,11 +13,11 @@ from typing import Any, Dict, Optional
 import httpx
 from fastapi import APIRouter, HTTPException, Request, status
 
-from ..core.session_manager import SessionManager
-from ..db.models import SessionStatus, engine
+from app.core.session_manager import SessionManager
+from app.db.models import SessionStatus, engine
 from sqlalchemy import select
 
-from ..db.models import Session as DBSession
+from app.db.models import Session as DBSession
 
 router = APIRouter(tags=["inference"])
 
