@@ -1,36 +1,39 @@
 # AAAO Swarm AI Backend Dockerfile
-# Multi-stage build for FastAPI backend with vLLM
+# Multi-stage build for FastAPI backend with vLLM using uv package manager
 
 FROM python:3.11-slim AS builder
 
-# Install system dependencies
+# Install uv and system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     gcc \
-    && rm -rf /var/lib/apt/lists/*
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Set working directory
 WORKDIR /app
 
 # Install Python dependencies first (layer caching)
 COPY requirements.txt .
-RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+RUN /root/.cargo/bin/uv pip install --no-cache --system -r requirements.txt
 
 FROM python:3.11-slim AS runtime
 
 # Create app user (non-root)
 RUN useradd --create-home --shell /bin/bash app
 
-# Install system deps for vLLM (CPU version)
+# Install system deps for vLLM (CPU version) and uv
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Copy wheels from builder
+# Set working directory
 WORKDIR /app
-COPY --from=builder /wheels /wheels
-RUN pip install --no-cache-dir /wheels/*
 
 # Copy application code
 COPY aaao_swarm_ai_backend/app /app/aaao_swarm_ai_backend/app
@@ -58,4 +61,4 @@ ENV LOG_LEVEL="info"
 
 # Entry point
 WORKDIR /app
-CMD ["uvicorn", "aaao_swarm_ai_backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/root/.cargo/bin/uv", "run", "uvicorn", "aaao_swarm_ai_backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -15,6 +15,7 @@ This repository is the **Python FastAPI backend** that handles:
 
 - Kaggle API credentials: `KAGGLE_USERNAME` and `KAGGLE_KEY`
 - Python 3.11+
+- [uv](https://github.com/astral-sh/uv) — fast Python package installer and resolver
 - Docker (optional, for containerized deployment)
 
 ## Quick Start (Local Development)
@@ -23,9 +24,7 @@ This repository is the **Python FastAPI backend** that handles:
 
 ```bash
 cd aaao-swarm-ai-backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 2. Configure Environment
@@ -37,8 +36,10 @@ cp .env.example .env
 # KAGGLE_KEY=your_key
 ```
 
+### 3. Run the Backend
+
 ```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 ```bash

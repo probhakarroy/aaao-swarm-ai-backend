@@ -1,0 +1,28 @@
+[project]
+name = "aaao-swarm-ai-backend"
+version = "0.1.0"
+description = "AAAO Swarm AI Backend - FastAPI orchestration for Kaggle kernel LLM sessions"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.110.0",
+    "requests==2.32.3",
+    "sqlalchemy==2.0.30",
+    "pydantic==2.8.0",
+    "pydantic-settings==2.2.1",
+    "vllm==0.6.3",
+    "aiohttp==3.9.1",
+    "huggingface_hub==0.25.1",
+    "python-dotenv==1.0.1",
+    "opentelemetry-api==1.21.0",
+]
+
+[project.scripts]
+aaao-swarm-ai = "app.main:app"
+
+[tool.uv]
+# Development dependencies
+dev-dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
